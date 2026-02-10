@@ -15,10 +15,18 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 
-# Example: thermal ESC/POS receipt printer
-export ESCPOS_HOST=10.0.2.111
+# Example: thermal ESC/POS receipt printer (RAW TCP 9100)
+export ESCPOS_HOST=192.168.1.50
 export ESCPOS_PORT=9100
 python3 scripts/escpos_print_demo.py
+```
+
+### Print a PNG
+
+```bash
+export ESCPOS_HOST=192.168.1.50
+export ESCPOS_PORT=9100
+python3 scripts/escpos_print_png.py ./demo/qr.png --width 384 --dense --threshold 180 --center
 ```
 
 ## Environment variables
@@ -31,10 +39,25 @@ Optional:
 - `ESCPOS_CHINESE_MODE` (default: `1`) — enable `FS &` / disable `FS .`
 - `ESCPOS_TWO_COLOR` (default: `0`) — if `1`, allow `ESC r n` color switching
 
+## Two-color (red/black) notes
+
+Some Epson-compatible 2-color models support selecting red vs black for *subsequent* text/bit-image output.
+The command is:
+
+- `ESC r n` where `n=0` is black and `n=1` is red.
+
+This repo gates color switching behind `ESCPOS_TWO_COLOR=1` and follows this pattern:
+
+1. `ESC @` (initialize)
+2. `ESC r n` (select desired color)
+3. print content
+4. **always** `ESC r 0` (switch back to black)
+
+If your printer ignores `ESC r n`, it likely does not support 2-color mode.
+
 ## Notes
 
 - Some printers support Chinese text when you send **GBK/GB18030** bytes and enable Chinese mode.
-- Some Epson 2-color models support red/black switching via `ESC r n`.
 
 ## License
 
